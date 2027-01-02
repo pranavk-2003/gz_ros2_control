@@ -458,6 +458,7 @@ TEST_F(TestGazeboSimSystem, JointMissingInSimulationIsSkipped)
 
 TEST_F(TestGazeboSimSystem, MimicJointFollowsMimickedJoint)
 {
+  node_->set_parameter(rclcpp::Parameter("position_proportional_gain", 0.5));
   const auto joint1 = add_sim_joint("joint1");
   const auto joint2 = add_sim_joint("joint2");
   info_.joints = {make_joint("joint1", {"position"}), make_joint("joint2", {})};
@@ -480,31 +481,7 @@ TEST_F(TestGazeboSimSystem, MimicJointFollowsMimickedJoint)
   // gain * -(mimic position - (mimicked position * multiplier + offset)) * update rate
   const auto cmd = velocity_cmd(joint2);
   ASSERT_EQ(cmd.size(), 1u);
-  EXPECT_DOUBLE_EQ(cmd[0], 0.1 * (1.0 * 2.0 + 0.1) * kUpdateRate);
-}
-
-TEST_F(TestGazeboSimSystem, MimicJointUsesProportionalGain)
-{
-  node_->set_parameter(rclcpp::Parameter("position_proportional_gain", 0.5));
-  const auto joint1 = add_sim_joint("joint1");
-  const auto joint2 = add_sim_joint("joint2");
-  info_.joints = {make_joint("joint1", {"position"}), make_joint("joint2", {})};
-  hardware_interface::MimicJoint mimic;
-  mimic.joint_index = 1;
-  mimic.mimicked_joint_index = 0;
-  mimic.multiplier = 1.0;
-  mimic.offset = 0.0;
-  info_.mimic_joints = {mimic};
-  ASSERT_TRUE(init_system());
-
-  set_sim_state(joint1, 1.0, 0.0, 0.0);
-  set_sim_state(joint2, 0.0, 0.0, 0.0);
-  write();
-
-  // The mimic joint is driven with the same gain as a joint with a position command
-  const auto cmd = velocity_cmd(joint2);
-  ASSERT_EQ(cmd.size(), 1u);
-  EXPECT_DOUBLE_EQ(cmd[0], 0.5 * 1.0 * kUpdateRate);
+  EXPECT_DOUBLE_EQ(cmd[0], 0.5 * (1.0 * 2.0 + 0.1) * kUpdateRate);
 }
 
 TEST_F(TestGazeboSimSystem, MimicJointMissingInSimulationIsSkipped)
