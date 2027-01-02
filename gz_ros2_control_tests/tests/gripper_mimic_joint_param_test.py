@@ -33,13 +33,10 @@ from sensor_msgs.msg import JointState
 from std_msgs.msg import Float64MultiArray
 
 DRIVER = 'right_finger_joint'
-# The plugin exports the state of a mimic joint under the name with this suffix
-FOLLOWER = 'left_finger_joint_mimic'
+FOLLOWER = 'left_finger_joint_mimic'  # the plugin appends _mimic to mimic joint names
 TARGET = 0.30
 
 
-# The follower is only driven by the plugin (no <mimic> tag in the URDF), and the mimicked
-# joint declares the velocity state interface first.
 @pytest.mark.rostest
 def generate_test_description():
     launch_include = IncludeLaunchDescription(
@@ -121,7 +118,6 @@ class TestFixture(unittest.TestCase):
             self._spin_until(driver_reached_target, 20.0),
             f'{DRIVER} did not reach {TARGET}, it is at {positions[DRIVER]}')
 
-        # Let the follower catch up, its velocity command follows the driver's velocity
         self._spin_until(lambda: False, 2.0)
 
         driver_moved = positions[DRIVER] - driver_start

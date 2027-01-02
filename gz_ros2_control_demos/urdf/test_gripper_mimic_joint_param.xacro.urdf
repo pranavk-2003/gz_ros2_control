@@ -39,7 +39,7 @@
       <inertia ixx="0.33666700000000001" ixy="0.0" ixz="0.0" iyy="0.38666700000000001" iyz="0.0" izz="0.056666700000000003"/>
     </inertial>
   </link>
-  <!-- Ten times heavier than finger_right, so an effort copied from it moves it less -->
+  <!-- Heavier than finger_right so a copied effort cannot move it as far -->
   <link name="finger_left">
     <visual>
       <geometry>
@@ -87,7 +87,6 @@
       </state_interface>
       <state_interface name="effort"/>
     </joint>
-    <!-- No <mimic> tag on the URDF joint, so only the plugin drives the follower -->
     <joint name="left_finger_joint">
       <param name="mimic">right_finger_joint</param>
       <param name="multiplier">1</param>
