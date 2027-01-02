@@ -37,3 +37,7 @@ add_launch_test(gripper_mimic_joint_position_test.py
 add_launch_test(gripper_mimic_joint_effort_test.py
   TIMEOUT 50
 )
+
+add_launch_test(gripper_mimic_joint_param_test.py
+  TIMEOUT 60
+)
